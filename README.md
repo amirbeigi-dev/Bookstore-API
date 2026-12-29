@@ -73,3 +73,7 @@ The tests run the API against an in-memory stand-in for MongoDB, so they need no
 There is no login, so anyone who can reach the API can add and delete books. It is meant for local use.
 
 I built this for AIN3003 at Bahçeşehir University.
+
+## License
+
+[MIT](LICENSE)
