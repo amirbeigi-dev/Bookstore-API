@@ -20,6 +20,9 @@ spec:
           envFrom:
             - secretRef:
                 name: bookstore-secret
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 1Gi}
           ports:
             - containerPort: 27017
           readinessProbe:

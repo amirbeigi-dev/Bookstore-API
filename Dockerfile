@@ -6,6 +6,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY app app
 COPY wsgi.py .
 
-USER nobody
+USER 65534
 EXPOSE 5000
 CMD ["gunicorn", "--bind", "0.0.0.0:5000", "wsgi:app"]

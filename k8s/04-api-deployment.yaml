@@ -23,6 +23,13 @@ spec:
                 secretKeyRef:
                   name: bookstore-secret
                   key: MONGO_URI
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {memory: 256Mi}
           ports:
             - containerPort: 5000
           readinessProbe:

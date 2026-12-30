@@ -10,3 +10,26 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: ruff check .
       - run: pytest
+  cluster:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: kind create cluster --wait 120s
+      - run: docker build -t flask-bookstore:1.0 .
+      - run: kind load docker-image flask-bookstore:1.0
+      - run: kubectl apply -f k8s/00-namespace.yaml && ./create-secret.sh && kubectl apply -f k8s/
+      - run: kubectl rollout status -n bookstore statefulset/mongodb --timeout=240s
+      - run: kubectl rollout status -n bookstore deployment/flask-bookstore --timeout=180s
+      - name: Use the API, restart the database, and use it again
+        run: |
+          forward() { kubectl port-forward -n bookstore svc/flask-bookstore 8080:80 >/dev/null & sleep 3; }
+          forward
+          ./tests/smoke.sh http://localhost:8080
+          curl -sf -X POST localhost:8080/books -H 'Content-Type: application/json' -d '{"isbn": "1", "title": "Kept"}'
+          kubectl delete pod -n bookstore mongodb-0
+          kubectl rollout status -n bookstore statefulset/mongodb --timeout=240s
+          kubectl wait --for=condition=ready pod -l app=flask-bookstore -n bookstore --timeout=120s
+          curl -s --retry 20 --retry-delay 3 --retry-all-errors -f localhost:8080/books/1
+      - if: failure()
+        run: kubectl get pods -A && kubectl describe pods -n bookstore && kubectl logs -n bookstore -l app=flask-bookstore
