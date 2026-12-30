@@ -66,7 +66,13 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-The tests run the API against an in-memory stand-in for MongoDB, so they need no database. They do not start a cluster.
+These run the API against an in-memory stand-in for MongoDB, so they need no database.
+
+On every push, GitHub Actions also deploys everything to a real [kind](https://kind.sigs.k8s.io/) cluster, calls each endpoint, deletes the MongoDB pod and checks that a saved book is still there. To run the same endpoint checks on your own copy:
+
+```bash
+./tests/smoke.sh http://localhost:8080
+```
 
 ## Limitations
 
